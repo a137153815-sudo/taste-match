@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" data-game-mode="static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfbf8">
+  <meta name="description" content="九道口味题，测测你和朋友能不能吃到一桌。">
+  <meta property="og:title" content="好友口味默契测试">
+  <meta property="og:description" content="你到底懂不懂我？先从豆腐脑开始。">
+  <link rel="icon" href="./favicon.svg">
+  <title>好友口味默契测试</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <section id="intro" class="screen intro-screen">
+      <div class="intro-copy">
+        <h1 tabindex="-1">好友口味<br><em>默契测试</em></h1>
+        <p class="lede">九道口味题，看看你俩能不能吃到一桌。</p>
+        <p id="invite-status" class="error-text" role="status"></p>
+      </div>
+      <button id="start-button" class="action-button" type="button">开吃 <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section id="quiz" class="screen quiz-screen" hidden>
+      <div class="quiz-head">
+        <button id="back-button" class="back-button" type="button">← 返回</button>
+        <div class="progress-wrap"><span id="progress-label"></span><div class="progress" aria-hidden="true"><i id="progress-bar"></i></div></div>
+      </div>
+      <div id="question-content">
+        <p class="question-kicker" id="question-mode"></p>
+        <h2 id="question-title" tabindex="-1"></h2>
+        <div id="answers" class="answer-list"></div>
+        <div id="round-reveal" hidden>
+          <div id="round-feedback" class="round-feedback" aria-live="polite">
+            <p id="round-choices"></p>
+            <strong id="round-reaction"></strong>
+          </div>
+          <button id="round-next" class="action-button" type="button">下一题</button>
+        </div>
+      </div>
+      <p id="quiz-status" class="quiz-note" role="status"></p>
+      <button id="quiz-retry" class="action-button" type="button" hidden>重新提交</button>
+    </section>
+
+    <section id="name-screen" class="screen name-screen" hidden>
+      <button id="name-back-button" class="back-button" type="button">← 返回改答案</button>
+      <h2 tabindex="-1">给挑战留个昵称</h2>
+      <form id="name-form">
+        <label class="name-label" for="creator-name">昵称 <span>选填</span></label>
+        <input id="creator-name" class="name-input" maxlength="20" placeholder="朋友平时怎么叫你？" autocomplete="off">
+        <button id="create-button" class="action-button" type="submit">生成挑战链接 <span aria-hidden="true">→</span></button>
+        <p id="create-error" class="error-text" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="share-screen" class="screen share-screen" hidden>
+      <h2 tabindex="-1" id="share-title">发给你的<br><em>饭搭子</em></h2>
+      <div class="share-card"><p id="share-card-copy"></p></div>
+      <button id="share-button" class="action-button" type="button">复制挑战文案和链接 <span aria-hidden="true">↗</span></button>
+      <p id="share-status" class="share-status" role="status"></p>
+      <textarea id="share-manual" class="name-input manual-copy" aria-label="可复制的挑战文案和链接" readonly hidden></textarea>
+      <button class="secondary-button leaderboard-link" type="button" data-leaderboard-from="share-screen">查看默契榜 <span aria-hidden="true">↗</span></button>
+    </section>
+
+    <section id="invite-screen" class="screen invite-screen" hidden>
+      <h2 tabindex="-1"><span id="creator-display">朋友</span><br><em id="invite-hook">想和你测口味</em></h2>
+      <p class="lede" id="invite-description"></p>
+      <form id="invite-form">
+        <label class="name-label" for="guess-name">上榜昵称 <span>选填 · 链接内可见</span></label>
+        <input id="guess-name" class="name-input" maxlength="20" placeholder="留空会显示为匿名好友" autocomplete="off">
+        <button id="invite-start-button" class="action-button" type="submit">开始猜 <span aria-hidden="true">→</span></button>
+      </form>
+      <button class="secondary-button leaderboard-link" type="button" data-leaderboard-from="invite-screen">查看默契榜 <span aria-hidden="true">↗</span></button>
+    </section>
+
+    <section id="result-screen" class="screen result-screen" hidden>
+      <div class="score-line"><strong id="score">0</strong><span>/ <span id="score-total"></span> 题猜中</span></div>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <div id="wrong-question-panel" class="wrong-question" hidden>
+        <label for="wrong-question">挑一道错题发给 TA</label>
+        <select id="wrong-question"></select>
+        <p id="wrong-question-answer"></p>
+      </div>
+      <button id="result-share-button" class="secondary-button" type="button">复制结果发给 TA</button>
+      <p id="result-status" class="share-status" role="status"></p>
+      <textarea id="result-manual" class="name-input manual-copy" aria-label="可复制的挑战结果" readonly hidden></textarea>
+      <button class="secondary-button leaderboard-link" type="button" data-leaderboard-from="result-screen">查看我的排名 <span aria-hidden="true">↗</span></button>
+      <button id="new-challenge-button" class="action-button" type="button">换我出题 <span aria-hidden="true">→</span></button>
+      <details class="answer-details">
+        <summary>看每题猜得怎么样</summary>
+        <ol id="match-list" class="match-list"></ol>
+      </details>
+    </section>
+
+    <section id="taste-result-screen" class="screen taste-result-screen" hidden>
+      <article class="taste-receipt" aria-labelledby="taste-result-heading">
+        <header class="taste-receipt-head">
+          <h2 id="taste-result-heading" tabindex="-1">口味对比清单</h2>
+          <p id="taste-reaction"></p>
+          <strong id="taste-percentage"></strong>
+          <span id="taste-score"></span>
+        </header>
+        <table class="taste-table" aria-label="九道题的两人口味对比">
+          <thead><tr><th scope="col">口味</th><th id="taste-host" scope="col"></th><th id="taste-guest" scope="col"></th><th scope="col">对比</th></tr></thead>
+          <tbody id="taste-rows"></tbody>
+        </table>
+      </article>
+      <div class="taste-actions">
+        <button id="taste-next-invite" class="action-button" type="button">找下一个饭搭子 <span aria-hidden="true">→</span></button>
+        <button id="taste-open-image" class="outline-button" type="button">保存对比图</button>
+        <button id="taste-share-link" class="outline-button" type="button">复制结果链接</button>
+      </div>
+      <p id="taste-share-status" class="share-status" role="status"></p>
+      <textarea id="taste-share-manual" class="name-input manual-copy" aria-label="可复制的结果链接" readonly hidden></textarea>
+      <button class="secondary-button leaderboard-link" type="button" data-leaderboard-from="taste-result-screen">查看默契榜 <span aria-hidden="true">↗</span></button>
+      <details class="taste-stats">
+        <summary>看看大家怎么选</summary>
+        <p id="taste-stats-status" role="status"></p>
+        <div id="taste-stats-polls"></div>
+      </details>
+    </section>
+
+    <dialog id="taste-image-dialog" class="taste-image-dialog">
+      <form method="dialog"><button class="outline-button" type="submit">关闭</button></form>
+      <p>下载图片，或长按图片保存后发给朋友。</p>
+      <a id="taste-download" class="outline-button" download="好友口味对比.png">下载 PNG</a>
+      <img id="taste-image" alt="两人的九题口味对比图">
+    </dialog>
+
+    <section id="leaderboard-screen" class="screen leaderboard-screen" hidden>
+      <button id="leaderboard-back" class="back-button" type="button">← 返回</button>
+      <h2 tabindex="-1">默契榜</h2>
+      <div class="leaderboard-tools">
+        <p id="leaderboard-status" class="lede" role="status"></p>
+        <button id="leaderboard-refresh" class="back-button" type="button">刷新</button>
+      </div>
+      <table id="leaderboard-table" class="leaderboard-table" aria-label="好友默契排名" hidden>
+        <thead><tr><th scope="col">排名</th><th scope="col">好友</th><th scope="col">匹配度</th></tr></thead>
+        <tbody id="leaderboard-entries"></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
