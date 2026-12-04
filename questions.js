@@ -72,7 +72,7 @@ export const tasteQuizId = "taste-v1";
 export const tasteQuestions = [
   {
     label: "豆腐脑", title: "豆腐脑吃什么口味？",
-    choices: { a: "甜的", b: "咸的", c: "辣的" },
+    choices: { a: "甜的", b: "咸的", c: "辣的", d: "都吃" },
     same: "老板，照样来两碗", different: "开场就散伙"
   },
   {
@@ -82,7 +82,7 @@ export const tasteQuestions = [
   },
   {
     label: "火锅蘸料", title: "吃火锅用什么蘸料？",
-    choices: { a: "香油碟", b: "麻酱碟", c: "干碟", d: "其他" },
+    choices: { a: "香油碟", b: "麻酱碟", c: "干碟", d: "随心所欲" },
     same: "料台派个代表", different: "锅没开，碟先分家"
   },
   {
@@ -92,17 +92,17 @@ export const tasteQuestions = [
   },
   {
     label: "汤圆", title: "汤圆喜欢什么馅？",
-    choices: { a: "黑芝麻", b: "鲜肉" },
+    choices: { a: "黑芝麻", b: "鲜肉", c: "都吃" },
     same: "一锅都是自己人", different: "一碗甜点，一碗正餐"
   },
   {
     label: "西瓜", title: "西瓜吃脆瓤还是沙瓤？",
-    choices: { a: "脆瓤", b: "沙瓤" },
+    choices: { a: "脆瓤", b: "沙瓤", c: "都吃" },
     same: "瓜能分，瓜心不让", different: "这瓜得买俩"
   },
   {
     label: "番茄炒蛋", title: "番茄炒蛋加糖还是加盐？",
-    choices: { a: "加糖，做甜口", b: "加盐，做咸口" },
+    choices: { a: "加糖，做甜口", b: "加盐，做咸口", c: "都吃" },
     same: "一盘菜，两碗饭", different: "谁家这么吃？"
   },
   {
