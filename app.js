@@ -172,6 +172,11 @@ function showRound(choices, reaction = "", matched = false, result = null) {
   next.focus({ preventScroll: true });
 }
 
+function tasteReaction(question, guestChoice, hostChoice) {
+  if (guestChoice !== hostChoice) return question.different;
+  return question.choices[guestChoice] === "都吃" ? "高山流水遇知音" : question.same;
+}
+
 async function submitTasteRound(choice) {
   state.submitting = true;
   const buttons = [...$("#answers").children];
@@ -186,7 +191,7 @@ async function submitTasteRound(choice) {
     state.invite.answered = Math.max(state.invite.answered || 0, state.question + 1);
     $("#quiz-status").textContent = "";
     showRound(`你选 ${question.choices[round.choice]} · TA 选 ${question.choices[round.creatorChoice]}`,
-      matched ? question.same : question.different, matched, round.result);
+      tasteReaction(question, round.choice, round.creatorChoice), matched, round.result);
   } catch {
     $("#quiz-status").textContent = "这一题暂时没能揭晓，再点一次选项重试。";
   } finally {
@@ -258,7 +263,7 @@ function renderShare(challenge) {
   const isTaste = challenge.quizId === tasteQuizId;
   $("#share-title").firstChild.textContent = isTaste ? "发给你的" : "发给那个";
   $("#share-title em").textContent = isTaste ? "饭搭子" : "说很懂你的人";
-  $("#share-card-copy").textContent = isTaste ? "你到底懂不懂我？先从豆腐脑开始。9 道题，看看咱俩能不能吃到一桌。"
+  $("#share-card-copy").textContent = isTaste ? "你到底懂不懂我？"
     : `我选了 ${challenge.questionCount} 道题。你平时不是说很懂我吗？来猜。`;
   $("#share-button").dataset.link = inviteLink(challenge.id);
   $("#share-button").dataset.challenge = challenge.id;
@@ -389,7 +394,7 @@ function renderTasteResult(result) {
     host: question.choices[result.creatorAnswers[index]],
     guest: question.choices[result.guesses[index]],
     matched: result.matches[index],
-    reaction: result.matches[index] ? question.same : question.different
+    reaction: tasteReaction(question, result.guesses[index], result.creatorAnswers[index])
   }));
   const percent = Math.round(result.score / rows.length * 100);
   const reaction = (rows.find(row => !row.matched) || rows[0]).reaction;
